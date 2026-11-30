@@ -137,6 +137,35 @@ func Relay(c *gin.Context, relayFormat types.RelayFormat) {
 		return
 	}
 
+	// Keep a sanitized copy of the original request body for administrators. Authentication
+	// headers are not in the body; known credential fields are removed before persistence.
+	if raw, marshalErr := common.Marshal(request); marshalErr == nil {
+		var requestData map[string]any
+		if common.Unmarshal(raw, &requestData) == nil {
+			var scrubCredentials func(map[string]any)
+			scrubCredentials = func(values map[string]any) {
+				for key, value := range values {
+					switch strings.ToLower(key) {
+					case "authorization", "api_key", "apikey", "access_token":
+						delete(values, key)
+					}
+					if nested, ok := value.(map[string]any); ok {
+						scrubCredentials(nested)
+					}
+					if nested, ok := value.([]any); ok {
+						for _, item := range nested {
+							if child, ok := item.(map[string]any); ok {
+								scrubCredentials(child)
+							}
+						}
+					}
+				}
+			}
+			scrubCredentials(requestData)
+			c.Set(string(constant.ContextKeyRequestData), requestData)
+		}
+	}
+
 	defer func() {
 		recovered := recover()
 		resultErr := newAPIError

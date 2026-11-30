@@ -840,6 +840,14 @@ export function DetailsDialog(props: DetailsDialogProps) {
           </DetailSection>
         )}
 
+        {props.isAdmin && other?.admin_info?.request_data && (
+          <DetailSection label={t('Request Data')}>
+            <pre className='max-h-80 overflow-auto whitespace-pre-wrap break-all rounded bg-muted/50 p-2 font-mono text-[11px]'>
+              {JSON.stringify(other.admin_info.request_data, null, 2)}
+            </pre>
+          </DetailSection>
+        )}
+
         {/* Quota saturation marker (admin only) */}
         {props.isAdmin && adminInfo?.request_policy?.length ? (
           <DetailSection
