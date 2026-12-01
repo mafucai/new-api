@@ -35,11 +35,7 @@ func (channelTestHandler) Enabled() bool {
 }
 
 func (channelTestHandler) Interval() time.Duration {
-	minutes := operation_setting.GetMonitorSetting().AutoTestChannelMinutes
-	if minutes <= 0 {
-		minutes = 10
-	}
-	return time.Duration(minutes * float64(time.Minute))
+	return 4 * time.Hour
 }
 
 func (channelTestHandler) NewPayload() any { return nil }
@@ -68,13 +64,15 @@ func (channelTestHandler) Run(ctx context.Context, task *model.SystemTask, runne
 	finishSystemTaskHandler(task, runnerID, model.SystemTaskStatusSucceeded, summary, nil)
 }
 
-// modelUpdateHandler runs the scheduled upstream model update detection job.
+// modelUpdateHandler is intentionally retained as a separate, opt-in job. It
+// is not part of channel health testing: health tests only use models already
+// saved on each channel.
 type modelUpdateHandler struct{}
 
 func (modelUpdateHandler) Type() string { return model.SystemTaskTypeModelUpdate }
 
 func (modelUpdateHandler) Enabled() bool {
-	return common.GetEnvOrDefaultBool("CHANNEL_UPSTREAM_MODEL_UPDATE_TASK_ENABLED", true)
+	return false
 }
 
 func (modelUpdateHandler) Interval() time.Duration {

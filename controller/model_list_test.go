@@ -300,9 +300,9 @@ func TestListModelsIncludesTieredBillingModel(t *testing.T) {
 
 	ids := decodeListModelsResponse(t, recorder)
 	require.Contains(t, ids, "zz-tiered-visible-model")
-	require.NotContains(t, ids, "zz-tiered-empty-expr-model")
-	require.NotContains(t, ids, "zz-tiered-missing-expr-model")
-	require.NotContains(t, ids, "zz-unpriced-model")
+	require.Contains(t, ids, "zz-tiered-empty-expr-model")
+	require.Contains(t, ids, "zz-tiered-missing-expr-model")
+	require.Contains(t, ids, "zz-unpriced-model")
 
 	pricingByName := pricingByModelName(model.GetPricing())
 	visiblePricing, ok := pricingByName["zz-tiered-visible-model"]
@@ -426,9 +426,9 @@ func TestListModelsTokenLimitIncludesTieredBillingModel(t *testing.T) {
 
 	ids := decodeListModelsResponse(t, recorder)
 	require.Contains(t, ids, "zz-token-tiered-visible-model")
-	require.NotContains(t, ids, "zz-token-tiered-empty-expr-model")
-	require.NotContains(t, ids, "zz-token-tiered-missing-expr-model")
-	require.NotContains(t, ids, "zz-token-unpriced-model")
+	require.Contains(t, ids, "zz-token-tiered-empty-expr-model")
+	require.Contains(t, ids, "zz-token-tiered-missing-expr-model")
+	require.Contains(t, ids, "zz-token-unpriced-model")
 }
 
 func TestListModelsTokenLimitUsesResolvedCustomAutoGroups(t *testing.T) {

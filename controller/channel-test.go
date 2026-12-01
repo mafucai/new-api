@@ -919,10 +919,31 @@ type channelTestSummary struct {
 }
 
 func testChannelForHealthCheck(ctx context.Context, channel *model.Channel, testUserID int, allowDisable bool, disableThreshold int64) channelTestSummary {
+	models := channel.GetModels()
+	if len(models) == 0 {
+		return testOneModelForHealthCheck(ctx, channel, testUserID, "", allowDisable, disableThreshold)
+	}
+
+	summary := channelTestSummary{}
+	for _, testModel := range models {
+		if ctx != nil && ctx.Err() != nil {
+			break
+		}
+		result := testOneModelForHealthCheck(ctx, channel, testUserID, testModel, allowDisable, disableThreshold)
+		summary.Tested += result.Tested
+		summary.Succeeded += result.Succeeded
+		summary.Failed += result.Failed
+		summary.Disabled += result.Disabled
+		summary.Enabled += result.Enabled
+	}
+	return summary
+}
+
+func testOneModelForHealthCheck(ctx context.Context, channel *model.Channel, testUserID int, testModel string, allowDisable bool, disableThreshold int64) channelTestSummary {
 	summary := channelTestSummary{}
 	isChannelEnabled := channel.Status == common.ChannelStatusEnabled
 	tik := time.Now()
-	result := testChannel(ctx, channel, testUserID, "", "", shouldUseStreamForAutomaticChannelTest(channel))
+	result := testChannel(ctx, channel, testUserID, testModel, "", shouldUseStreamForAutomaticChannelTest(channel))
 	milliseconds := time.Since(tik).Milliseconds()
 	if ctx.Err() != nil {
 		return summary
